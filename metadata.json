@@ -1,0 +1,6 @@
+{
+  "name": "Al-Miraj Grand Marquee & Event Complex",
+  "description": "Luxury marriage hall management and booking platform featuring an interactive event planner, customizable banquet menus, decor showcase, WhatsApp booking integration, and full CMS admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,218 @@
+// Prisma Schema for Al-Miraj Grand Marquee & Event Banquet Management System
+// Target Database: PostgreSQL (or SQLite/CockroachDB)
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  SUPER_ADMIN
+  EVENT_COORDINATOR
+  BANQUET_MANAGER
+}
+
+enum EventCategoryType {
+  WEDDING
+  BARAT
+  WALIMA
+  MEHNDI
+  NIKAH
+  ENGAGEMENT
+  CORPORATE
+  GALA
+}
+
+enum DecorCategoryType {
+  STAGE
+  ENTRANCE
+  FLORAL_TUNNEL
+  TABLES_SEATING
+  AMBIENT_LIGHTING
+  TRADITIONAL_ROYAL
+  MODERN_LUXURY
+}
+
+enum InquiryStatusType {
+  NEW
+  CONTACTED
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(SUPER_ADMIN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Event {
+  id              String            @id @default(uuid())
+  title           String
+  category        EventCategoryType @default(BARAT)
+  date            DateTime
+  guestCount      Int               @default(500)
+  hallName        String
+  description     String            @db.Text
+  coverImage      String
+  galleryImages   String[]
+  videoUrl        String?
+  featured        Boolean           @default(false)
+  published       Boolean           @default(true)
+  decorThemeUsed  String?
+  menuPackageUsed String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([category, published])
+  @@map("events")
+}
+
+model Decoration {
+  id          String            @id @default(uuid())
+  name        String
+  category    DecorCategoryType @default(STAGE)
+  description String            @db.Text
+  images      String[]
+  price       Decimal           @db.Decimal(10, 2)
+  packageName String?
+  active      Boolean           @default(true)
+  featured    Boolean           @default(false)
+  features    String[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([category, active])
+  @@map("decorations")
+}
+
+model MenuPackage {
+  id             String         @id @default(uuid())
+  name           String
+  tagline        String?
+  pricePerPerson Decimal        @db.Decimal(10, 2)
+  minGuests      Int            @default(100)
+  description    String         @db.Text
+  image          String
+  isPopular      Boolean        @default(false)
+  active         Boolean        @default(true)
+  categories     MenuCategory[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@map("menu_packages")
+}
+
+model MenuCategory {
+  id            String      @id @default(uuid())
+  menuPackageId String
+  menuPackage   MenuPackage @relation(fields: [menuPackageId], references: [id], onDelete: Cascade)
+  name          String
+  orderIndex    Int         @default(0)
+  items         MenuItem[]
+  createdAt     DateTime    @default(now())
+
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id             String       @id @default(uuid())
+  menuCategoryId String
+  category       MenuCategory @relation(fields: [menuCategoryId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?      @db.Text
+  image          String?
+  price          Decimal?     @db.Decimal(10, 2)
+  dietary        String?
+  isPopular      Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  @@map("menu_items")
+}
+
+model Inquiry {
+  id                String            @id @default(uuid())
+  refNumber         String            @unique
+  clientName        String
+  clientPhone       String
+  clientEmail       String?
+  eventType         String
+  eventDate         DateTime
+  timeSlot          String
+  guestCount        Int
+  hallName          String
+  decorationId      String?
+  decorationName    String?
+  menuId            String?
+  menuName          String?
+  customMenuDishes  String[]
+  selectedAddons    String[]
+  estimatedTotal    Decimal           @db.Decimal(12, 2)
+  additionalNotes   String?           @db.Text
+  status            InquiryStatusType @default(NEW)
+  adminNotes        String?           @db.Text
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@map("inquiries")
+}
+
+model Testimonial {
+  id          String   @id @default(uuid())
+  clientName  String
+  eventTitle  String
+  rating      Int      @default(5)
+  comment     String   @db.Text
+  date        String
+  avatarUrl   String?
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@map("testimonials")
+}
+
+model SiteSetting {
+  id                      String   @id @default("singleton")
+  venueName               String
+  tagline                 String
+  whatsappNumber          String
+  contactPhone            String
+  contactEmail            String
+  address                 String
+  city                    String
+  googleMapsUrl           String
+  currencySymbol          String   @default("Rs.")
+  currencyCode            String   @default("PKR")
+  taxRatePercentage       Decimal  @default(5.0) @db.Decimal(4, 2)
+  serviceChargePercentage Decimal  @default(0.0) @db.Decimal(4, 2)
+  instagramUrl            String?
+  facebookUrl             String?
+  tiktokUrl               String?
+  aboutText               String   @db.Text
+  updatedAt               DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+model Media {
+  id           String   @id @default(uuid())
+  title        String
+  url          String
+  type         String   @default("image") // image or video
+  category     String   @default("General")
+  thumbnailUrl String?
+  uploadedAt   DateTime @default(now())
+
+  @@map("media_assets")
+}

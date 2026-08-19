@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Al-Miraj Grand Marquee & Event Complex</title>
+    <meta name="description" content="Luxury marriage hall management and booking platform featuring an interactive event planner, customizable banquet menus, decor showcase, WhatsApp booking integration, and full CMS admin dashboard." />
+    <meta property="og:title" content="Al-Miraj Grand Marquee & Event Complex" />
+    <meta property="og:description" content="Luxury marriage hall management and booking platform featuring an interactive event planner, customizable banquet menus, decor showcase, WhatsApp booking integration, and full CMS admin dashboard." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Polyfill/shim to allow setting window.fetch in environments where window.fetch is a getter-only property
+      try {
+        let _currentFetch = window.fetch ? window.fetch.bind(window) : undefined;
+        Object.defineProperty(window, 'fetch', {
+          get: function() {
+            return _currentFetch;
+          },
+          set: function(newFetch) {
+            _currentFetch = newFetch;
+          },
+          configurable: true,
+          enumerable: true
+        });
+      } catch (e) {
+        console.warn('Window fetch shim initialization skipped:', e);
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
